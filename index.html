@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Mémo">
+<meta name="theme-color" content="#ffffff">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Mémo</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;font:17px/1.4 -apple-system,system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation;background:#fff}
+button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}
+.scr{position:fixed;inset:0;display:none}
+.scr.on{display:block}
+
+/* ---- camouflage : bloc-notes ---- */
+#decoy{background:#fff;color:#000;padding-top:env(safe-area-inset-top)}
+#decoy header{display:flex;align-items:flex-end;justify-content:space-between;padding:14px 20px 6px}
+#dTitle{font-size:34px;font-weight:700;letter-spacing:-.5px}
+#dNew{color:#d9a400;font-size:28px;min-width:44px;min-height:44px}
+#dSearch{margin:6px 16px 10px;background:#eeeef0;border-radius:10px;padding:8px 12px;color:#8e8e93;font-size:16px}
+#dList{margin:0 16px;background:#fff;border-radius:12px;overflow:auto;max-height:calc(100% - 170px)}
+.note{display:block;width:100%;text-align:left;padding:11px 4px;border-bottom:1px solid #e5e5ea}
+.note b{display:block;font-weight:600;font-size:17px}
+.note span{color:#8e8e93;font-size:15px}
+#dEdit{position:fixed;inset:0;background:#fff;display:none;flex-direction:column;padding-top:env(safe-area-inset-top)}
+#dEdit .bar{display:flex;justify-content:space-between;padding:10px 12px}
+#dEdit .bar button{color:#d9a400;min-height:44px;padding:0 8px}
+#dText{flex:1;border:0;outline:0;padding:4px 20px;font:17px/1.45 -apple-system,system-ui,sans-serif;resize:none;-webkit-user-select:text;user-select:text}
+#hint{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 20px);background:#1c1c1e;color:#fff;border-radius:14px;padding:14px 16px;font-size:15px;display:none}
+#hint button{color:#f5c542;font-weight:600;margin-top:8px;min-height:40px}
+
+/* ---- caméra ---- */
+#cam{background:#000;color:#eee}
+#view{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#camVideo{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.ctop{position:absolute;top:env(safe-area-inset-top);left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:6px 8px;z-index:3}
+.ib{min-width:44px;min-height:44px;border-radius:22px;background:rgba(0,0,0,.45);color:#eee;font-size:20px;display:grid;place-items:center}
+#recT{font-size:14px;font-variant-numeric:tabular-nums;color:#ff453a;background:rgba(0,0,0,.45);padding:4px 10px;border-radius:12px;visibility:hidden}
+#state{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 56px);text-align:center;font-size:13px;color:#aaa;z-index:2;pointer-events:none}
+.cbot{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 18px);left:0;right:0;display:flex;align-items:center;justify-content:space-around;z-index:3}
+#rec{width:78px;height:78px;border-radius:50%;border:4px solid #eee;position:relative}
+#rec::after{content:"";position:absolute;inset:6px;border-radius:50%;background:#ff453a;transition:all .2s}
+#rec.on::after{inset:21px;border-radius:7px}
+#galBtn{width:48px;height:48px;border-radius:10px;background:#333 center/cover;border:2px solid #eee}
+#snap{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.18);font-size:13px}
+#black{position:fixed;inset:0;background:#000;z-index:20;display:none}
+#black i{position:absolute;right:14px;bottom:calc(env(safe-area-inset-bottom) + 10px);width:5px;height:5px;border-radius:50%;background:#300}
+
+/* ---- réglages ---- */
+#sheet{position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 8px);max-height:78%;overflow:auto;background:#1c1c1e;color:#eee;border-radius:18px;padding:8px 16px 16px;z-index:10;display:none;-webkit-user-select:none}
+#sheet h3{font-size:13px;color:#8e8e93;font-weight:500;margin:16px 0 4px;text-transform:none}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;border-bottom:1px solid #2c2c2e}
+.row small{display:block;color:#8e8e93;font-size:13px}
+.seg{display:flex;background:#2c2c2e;border-radius:9px;padding:2px}
+.seg button{padding:6px 10px;border-radius:7px;font-size:14px;min-height:34px}
+.seg button.on{background:#636366}
+input[type=range]{width:46%;accent-color:#f5c542}
+.sw{appearance:none;-webkit-appearance:none;width:51px;height:31px;border-radius:16px;background:#39393d;position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;transition:left .2s}
+.sw:checked{background:#34c759}.sw:checked::after{left:22px}
+.close{display:block;margin:14px auto 0;color:#f5c542;font-weight:600;min-height:44px;padding:0 20px}
+#perf{color:#8e8e93;font-size:13px;margin-top:10px}
+
+/* ---- galerie ---- */
+#gal{background:#000;color:#eee;padding-top:env(safe-area-inset-top);display:none;flex-direction:column}
+#gal.on{display:flex}
+#gal .top{display:flex;align-items:center;justify-content:space-between;padding:6px 8px}
+#gal h2{margin:0;font-size:17px}
+#gGrid{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:2px;align-content:start}
+.th{aspect-ratio:1;background:#222 center/cover;position:relative}
+.th span{position:absolute;right:4px;bottom:3px;font-size:12px;text-shadow:0 0 3px #000}
+#gEmpty{color:#8e8e93;text-align:center;padding:40px 20px;display:none}
+.gbar{display:flex;gap:10px;padding:10px 12px calc(env(safe-area-inset-bottom) + 10px)}
+.btn{flex:1;min-height:48px;border-radius:12px;background:#2c2c2e;color:#eee;font-weight:600;position:relative;overflow:hidden}
+.btn.pri{background:#eee;color:#000}
+.btn input{position:absolute;inset:0;opacity:0}
+#viewer{position:fixed;inset:0;background:#000;z-index:12;display:none;flex-direction:column;padding-top:env(safe-area-inset-top)}
+#vMedia{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+#vMedia video,#vMedia img{max-width:100%;max-height:100%}
+#prog{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:15;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#eee;padding:24px;text-align:center}
+#prog .b{width:80%;height:6px;background:#333;border-radius:3px;overflow:hidden}
+#prog .b i{display:block;height:100%;width:0;background:#f5c542}
+#prog canvas{max-width:80%;max-height:45vh}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 60px);transform:translateX(-50%);background:rgba(40,40,42,.95);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;display:none;max-width:90%;text-align:center}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- Écran camouflage -->
+<section id="decoy" class="scr">
+  <header><div id="dTitle">Mémo</div><button id="dNew" aria-label="Nouvelle note">✎</button></header>
+  <div id="dSearch">Rechercher</div>
+  <div id="dList"></div>
+  <div id="dEdit">
+    <div class="bar"><button id="dBack">‹ Mémo</button><button id="dDone">OK</button></div>
+    <textarea id="dText"></textarea>
+  </div>
+  <div id="hint">
+    <b>Écran de camouflage.</b><br>
+    Pour ouvrir la caméra : <b>appui long sur « Mémo »</b> en haut.<br>
+    Pour revenir ici d'un coup : bouton <b>‹</b> en haut à gauche, ou <b>poser 3 doigts</b> sur l'écran.
+    <br><button id="hintOk">Compris</button>
+  </div>
+</section>
+
+<!-- Caméra -->
+<section id="cam" class="scr">
+  <canvas id="view"></canvas>
+  <video id="camVideo" playsinline muted autoplay></video>
+  <div class="ctop">
+    <button class="ib" id="panic" aria-label="Retour">‹</button>
+    <span id="recT">● 00:00</span>
+    <div style="display:flex;gap:8px">
+      <button class="ib" id="flipBtn" aria-label="Changer de caméra">⟲</button>
+      <button class="ib" id="blackBtn" aria-label="Écran noir">◐</button>
+      <button class="ib" id="setBtn" aria-label="Réglages">⚙</button>
+    </div>
+  </div>
+  <div id="state"></div>
+  <div id="zoomT" style="position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 112px);text-align:center;font-size:14px;z-index:3;display:none"><span style="background:rgba(0,0,0,.5);padding:4px 10px;border-radius:12px">1.0×</span></div>
+  <div class="cbot">
+    <button id="galBtn" aria-label="Galerie"></button>
+    <button id="rec" aria-label="Filmer"></button>
+    <button id="snap" aria-label="Photo">Photo</button>
+  </div>
+</section>
+<div id="black"><i></i></div>
+
+<!-- Réglages -->
+<div id="sheet">
+  <h3>Détection</h3>
+  <div class="row"><div>Puissance<small>Max = plus de visages lointains</small></div>
+    <div class="seg" id="sPower"><button data-v="eco">Éco</button><button data-v="mid">Normal</button><button data-v="max">Max</button></div></div>
+  <div class="row"><div>Sensibilité<small>Plus = plus de carrés (faux positifs ok)</small></div><input type="range" id="sSens" min="0" max="100"></div>
+  <div class="row"><div>Taille des carrés</div><input type="range" id="sSize" min="0" max="100"></div>
+  <div class="row"><div>Têtes de dos / de loin<small>Cache aussi le haut des silhouettes</small></div><input type="checkbox" class="sw" id="sPers"></div>
+  <h3>Son</h3>
+  <div class="row"><div>Son des vidéos</div>
+    <div class="seg" id="sAudio"><button data-v="off">Coupé</button><button data-v="voice">Voix déformée</button><button data-v="on">Normal</button></div></div>
+  <h3>Discrétion</h3>
+  <div class="row"><div>Ouvrir sur le bloc-notes<small>Appui long sur « Mémo » pour la caméra</small></div><input type="checkbox" class="sw" id="sDecoy"></div>
+  <div class="row"><div>Écran noir dès qu'on filme</div><input type="checkbox" class="sw" id="sAutoBlack"></div>
+  <div class="row"><div>Tout effacer<small>Supprime toutes les vidéos et photos de l'appli</small></div><button id="wipe" style="color:#ff453a;min-height:44px">Effacer</button></div>
+  <div id="perf"></div>
+  <button class="close" id="setClose">Fermer</button>
+</div>
+
+<!-- Galerie -->
+<section id="gal" class="scr">
+  <div class="top"><button class="ib" id="gBack" aria-label="Retour">‹</button><h2>Vidéos masquées</h2><span style="width:44px"></span></div>
+  <div id="gGrid"></div>
+  <div id="gEmpty">Rien pour l'instant.<br>Ce que tu filmes ici est déjà masqué. Tu peux aussi importer une vidéo pour la masquer.</div>
+  <div class="gbar">
+    <label class="btn pri" style="display:grid;place-items:center">Importer et masquer<input type="file" id="gImport" accept="video/*,image/*"></label>
+  </div>
+</section>
+<div id="viewer">
+  <div class="top" style="display:flex;justify-content:space-between;padding:6px 8px"><button class="ib" id="vBack">‹</button><span id="vInfo" style="align-self:center;font-size:14px;color:#aaa"></span><span style="width:44px"></span></div>
+  <div id="vMedia"></div>
+  <div class="gbar"><button class="btn" id="vDel" style="color:#ff453a">Supprimer</button><button class="btn pri" id="vExp">Enregistrer / partager</button></div>
+</div>
+<div id="prog"><div id="pTxt">Préparation…</div><canvas id="pPrev"></canvas><div class="b"><i id="pBar"></i></div><button class="btn" id="pStop" style="flex:none;padding:0 24px">Annuler</button></div>
+<div id="toast"></div>
+
+<script src="mp4-muxer.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
