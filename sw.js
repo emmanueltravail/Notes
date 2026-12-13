@@ -1,11 +1,11 @@
 // Cache hors ligne + en-têtes d'isolation (pour le calcul multi-cœurs)
-const C = 'memo-v2';
-const FILES = ['./', 'index.html', 'app.js', 'worker.js', 'mp4-muxer.js', 'manifest.webmanifest',
+const C = 'memo-v3';
+const FILES = ['./', 'index.html', 'app.js', 'worker.js', 'manifest.webmanifest',
   'icon-180.png', 'icon-512.png', 'ort/ort.wasm.min.js', 'ort/ort-wasm-simd-threaded.mjs',
   'ort/ort-wasm-simd-threaded.wasm', 'models/yunet.onnx', 'models/nanodet_p.onnx', 'models/nanodet_l.onnx'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(C).then(c => c.addAll(FILES)));
+  e.waitUntil(caches.open(C).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))));
   self.skipWaiting();
 });
 self.addEventListener('activate', e => {

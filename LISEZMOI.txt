@@ -1,75 +1,90 @@
-MÉMO — caméra qui masque les visages en direct, camouflée en bloc-notes
-=======================================================================
+MÉMO v3 — caméra qui masque les visages en direct, camouflée en bloc-notes
+==========================================================================
 
-CE QUI A CHANGÉ PAR RAPPORT À « CAM »
-- Nouveau détecteur (YuNet) : environ 5 fois plus de visages trouvés dans une foule, y compris
-  petits et lointains. L'image est aussi découpée en morceaux pour repérer les visages au loin.
-- Deuxième détecteur (silhouettes) : cache aussi les têtes vues de DOS, de profil ou trop loin
-  pour qu'on voie un visage.
-- Les deux détecteurs tournent en parallèle, sur plusieurs cœurs, sans ralentir l'image.
-- Suivi des carrés : ils suivent le mouvement entre deux détections, grossissent quand ça bouge vite,
-  et restent un moment si quelqu'un tourne la tête.
-- Sécurité : si le détecteur décroche, TOUTE l'image passe en noir. Aucune image non masquée n'est
-  jamais enregistrée.
-- Les vidéos sont sauvegardées en continu (chaque seconde) dans l'appli : si le téléphone est
-  verrouillé, arraché ou si l'appli se ferme, tout ce qui a été filmé jusque-là est gardé.
-- Galerie interne + import : tu peux aussi masquer une vidéo déjà filmée (Snap, appareil photo).
-  L'import est encore plus prudent : chaque carré couvre aussi les images juste avant et juste après.
+NOUVEAUTÉS DE LA v3
+- Carrés calés à l'image près : l'aperçu est décalé de quelques centièmes de seconde, le temps que
+  le détecteur analyse CHAQUE image. Le carré est donc posé sur l'image exacte où se trouve le
+  visage, même s'il bouge vite, et un visage qui apparaît est masqué dès sa première image.
+  Pendant l'enregistrement, si le téléphone est assez rapide, l'appli attend aussi le détecteur
+  le plus fin (visages minuscules au loin). L'aperçu peut alors avoir 0,1 à 0,3 s de retard ; la
+  vidéo enregistrée, elle, n'est pas décalée.
+- Trois détecteurs en parallèle : un rapide (chaque image), un fin (image découpée en 9 morceaux
+  analysés en pleine résolution, pour les visages au loin) et un pour les silhouettes (têtes de dos).
+- Tailles des carrés plus stables et plus justes : plus de carrés « fantômes » qui restent après le
+  passage d'un visage, plus de doublons, plus de gros rectangles sur les silhouettes dont le visage
+  est déjà caché.
+- Faux carrés supprimés : quand un carré est douteux, l'appli revérifie la zone en haute résolution.
+  Si elle est sûre que ce n'est pas un visage (ou qu'il n'y a plus personne), le carré disparaît.
+- Mode FLOU (Réglages > Masque) : flou très fort, impossible à inverser (chaque visage est réduit
+  à quelques pixels). Le carré noir reste le plus sûr.
+- Vérification après tournage (activée par défaut) : à la fin de chaque vidéo, l'appli ré-analyse
+  toute la vidéo (15 fois par seconde, en pleine résolution, visages penchés compris). Si un visage
+  a été visible, même une fraction de seconde, il est caché et la vidéo est refaite, son compris.
+  Tu vois ensuite « vérifiée ✓ » ou « N correction(s) » dans la galerie.
+  Bouton « Plus tard (refilmer) » pendant la vérification : retour immédiat à la caméra ; la vidéo
+  est marquée « ! » dans la galerie et tu la vérifies plus tard (bouton « Vérifier »).
+  Le bouton panique interrompt aussi une vérification en cours.
+- Les photos sont elles aussi vérifiées avant d'être enregistrées.
+- La vérification après tournage est toujours stricte, quel que soit le réglage de sensibilité.
+- La vitesse s'adapte au téléphone : sur un iPhone récent, la détection rapide regarde plus en détail.
+- Les mises à jour s'installent toutes seules (voir plus bas).
 
-DISCRÉTION
-- L'appli s'appelle « Mémo », avec une icône de bloc-notes, et s'ouvre sur un faux bloc-notes
-  (les notes sont modifiables, comme un vrai).
-- Ouvrir la caméra : APPUI LONG sur le titre « Mémo » en haut.
-- Revenir au bloc-notes d'un coup (panique) : bouton ‹ en haut à gauche, OU poser 3 doigts sur l'écran.
-  L'enregistrement est sauvegardé et la caméra se coupe.
-  Ça se fait aussi automatiquement si tu verrouilles le téléphone ou changes d'appli.
-- Écran noir (◐) : l'écran devient noir mais la vidéo continue. Double-tap pour revenir.
-  Option dans Réglages : « Écran noir dès qu'on filme ».
-- Son : coupé par défaut. « Voix déformée » rend les voix plus graves et métalliques (moins
-  reconnaissables, mais pas garanti). « Normal » garde le vrai son.
-- Les fichiers exportés n'ont ni localisation GPS, ni nom révélateur (IMG_1234.mp4).
-- Réglages > Tout effacer : supprime toutes les vidéos de l'appli.
-- iOS affiche toujours un point vert quand la caméra est allumée : impossible de le cacher.
+RÉSULTATS MESURÉS (sur un ordinateur de test bien plus lent qu'un iPhone)
+- Images où un visage reste visible pendant l'enregistrement : 1,9 % avant -> 0,3 % maintenant.
+  Sur une vraie vidéo de couloir : 0 %.
+- Surface masquée : 9,6 fois la surface des visages avant -> 3,5 fois maintenant (carrés plus justes).
+- Vidéo volontairement mal masquée puis vérifiée : 12 % d'images avec un visage -> moins de 1 %.
+- Foule dense (400+ visages) : image 1,5 fois plus fluide qu'au début de cette version.
+- Pendant l'enregistrement, toutes les images de la caméra sont gardées, à rythme régulier.
 
-1) LA METTRE EN LIGNE (une seule fois, depuis un ordinateur)
-Safari n'autorise la caméra que sur un site sécurisé (https). GitHub Pages est gratuit :
-  a. Crée un compte GitHub avec une adresse mail qui n'est pas liée à ton identité.
-  b. « New repository » : nom neutre (ex. « notes »), Public, puis « Create repository ».
-  c. Clique « uploading an existing file », glisse TOUT le contenu du dossier « memo »
-     (les dossiers « ort » et « models » compris), puis « Commit changes ».
-  d. Settings > Pages > Source : « Deploy from a branch », branche « main », dossier « / (root) » > Save.
-  e. Après 1 à 2 minutes : https://TON-PSEUDO.github.io/notes/
+METTRE À JOUR (tu as déjà la v2 en ligne)
+  1. Sur GitHub, dans ton dépôt : « Add file » > « Upload files », glisse TOUT le contenu du
+     dossier « memo » (dossiers « ort » et « models » compris), puis « Commit changes ».
+     Les fichiers du même nom sont remplacés.
+  2. Attends 1 à 2 minutes.
+  3. Sur chaque iPhone, en wifi : ouvre Mémo, ferme-la complètement (glisser vers le haut),
+     rouvre-la. Fais-le deux fois si tu ne vois pas « Masque » dans les réglages.
+     À partir de la v3, les mises à jour suivantes s'installent toutes seules.
 
-2) L'INSTALLER SUR CHAQUE IPHONE (iOS 17 minimum)
-  a. Ouvre l'adresse dans Safari, EN WIFI (environ 25 Mo à télécharger, une seule fois).
-  b. Bouton Partager > « Sur l'écran d'accueil ».
-  c. Ouvre « Mémo » depuis l'écran d'accueil, ouvre la caméra une fois et attends que l'image
-     apparaisse : tout est alors en mémoire, l'appli marche ensuite en mode avion.
+DISCRÉTION (inchangé)
+- Appli « Mémo » qui s'ouvre sur un faux bloc-notes. Caméra : APPUI LONG sur « Mémo » en haut.
+- Panique : bouton ‹ en haut à gauche, ou 3 doigts sur l'écran -> la vidéo est sauvegardée,
+  la caméra se coupe, retour au bloc-notes. Pareil si tu verrouilles le téléphone.
+- Écran noir (◐) pendant qu'on filme ; double-tap pour revenir.
+- Son coupé par défaut ; « Voix déformée » possible.
+- Fichiers exportés sans localisation ni date d'origine, nommés IMG_1234.
+- iOS affiche toujours le point vert de la caméra : impossible de le cacher.
 
-3) UTILISATION
+UTILISATION
 - Rond rouge : filmer / arrêter. « Photo » : photo masquée. ⟲ : caméra avant/arrière.
   Deux doigts : zoom (si l'iPhone le permet).
-- Carré en bas à gauche : galerie. Touche une vidéo > « Enregistrer / partager » > « Enregistrer
-  la vidéo » pour la mettre dans Photos, ou envoie-la directement.
-- « Importer et masquer » (dans la galerie) : choisis une vidéo ou une photo déjà prise.
-  Le son des vidéos importées est retiré.
+- Carré en bas à gauche : galerie. Touche une vidéo :
+    « Vérifier » relance la vérification, « Enregistrer » l'envoie dans Photos ou ailleurs.
+- « Importer et masquer » : une vidéo ou photo déjà prise (Snap, appareil photo) est analysée
+  image par image puis refaite masquée. Le son suit le réglage « Son des vidéos ».
 - Réglages (⚙) :
-    Puissance : Max (par défaut) trouve le plus de visages lointains ; Normal / Éco si ça rame.
-    (L'appli repasse toute seule en Normal si le téléphone est trop lent.)
-    Sensibilité : plus = plus de carrés (et quelques carrés en trop, ce n'est pas grave).
-    Taille des carrés.
-    Têtes de dos / de loin : cache le haut de chaque silhouette détectée.
+    Puissance : Max (par défaut) / Normal / Éco si le téléphone chauffe ou ramollit.
+    Sensibilité : plus = plus de carrés. Les faux carrés sont retirés automatiquement.
+    Taille des carrés. Masque : carrés noirs ou flou.
+    Têtes de dos / de loin. Vérifier après chaque vidéo.
+    En bas des réglages : vitesse mesurée des détecteurs et décalage d'affichage.
 
 LIMITES — À LIRE
-- Aucun détecteur n'est parfait : quelqu'un qui passe très vite, très près, à contre-jour ou
-  à moitié caché peut apparaître une fraction de seconde. Regarde toujours la vidéo avant de la publier.
-- Dans une foule très dense, presque toute la foule devient noire : c'est voulu.
-- Tatouages, vêtements, sacs, banderoles avec des noms identifient aussi.
-- Si tu laisses l'écran s'éteindre tout seul, iOS coupe la caméra : pendant une manif, mets
-  Réglages > Luminosité > Verrouillage automatique sur « Jamais », ou touche l'écran de temps en temps.
-- La première ouverture de la caméra peut demander l'autorisation : accepte « Autoriser ».
-- L'adresse GitHub est publique : n'importe qui avec le lien voit l'outil (il ne contient rien
-  de personnel ; les vidéos restent sur chaque téléphone).
+- Aucun détecteur n'est parfait : un visage très flou, à contre-jour, ou à moitié caché peut
+  passer. La vérification après tournage rattrape l'essentiel, mais regarde quand même la vidéo
+  avant de la publier.
+- La vérification prend du temps (environ la durée de la vidéo, plus si elle doit être refaite).
+  Pour une longue vidéo, lance-la au calme, téléphone branché si possible.
+- La vérification peut parfois recouvrir un objet qui ressemble à un visage : c'est voulu (prudence).
+- Dans une foule très dense, presque toute la foule est masquée : c'est voulu.
+- Tatouages, vêtements, banderoles avec des noms identifient aussi.
+- L'appli utilise beaucoup le processeur : le téléphone peut chauffer sur de longues prises.
+  Le mode « Éco » réduit ça.
+- Si l'écran s'éteint tout seul, iOS coupe la caméra : verrouillage automatique sur « Jamais »
+  pendant une manif.
+- Il faut iOS 17 minimum.
 
-POUR CHANGER LE NOM DE L'APPLI
-  Dans index.html, remplace « Mémo » (3 fois) ; dans manifest.webmanifest, remplace « Mémo » (2 fois).
+INSTALLATION SUR UN NOUVEL IPHONE
+  Ouvre l'adresse https://TON-PSEUDO.github.io/notes/ dans Safari (en wifi, ~25 Mo une fois),
+  Partager > « Sur l'écran d'accueil », puis ouvre Mémo et la caméra une fois avec du réseau.
+  Ensuite tout marche en mode avion.

@@ -140,7 +140,10 @@ input[type=range]{width:46%;accent-color:#f5c542}
     <div class="seg" id="sPower"><button data-v="eco">Éco</button><button data-v="mid">Normal</button><button data-v="max">Max</button></div></div>
   <div class="row"><div>Sensibilité<small>Plus = plus de carrés (faux positifs ok)</small></div><input type="range" id="sSens" min="0" max="100"></div>
   <div class="row"><div>Taille des carrés</div><input type="range" id="sSize" min="0" max="100"></div>
+  <div class="row"><div>Masque<small>Le noir est le plus sûr</small></div>
+    <div class="seg" id="sStyle"><button data-v="black">Carrés noirs</button><button data-v="blur">Flou</button></div></div>
   <div class="row"><div>Têtes de dos / de loin<small>Cache aussi le haut des silhouettes</small></div><input type="checkbox" class="sw" id="sPers"></div>
+  <div class="row"><div>Vérifier après chaque vidéo<small>Ré-analyse la vidéo et cache les visages révélés</small></div><input type="checkbox" class="sw" id="sAutoCheck"></div>
   <h3>Son</h3>
   <div class="row"><div>Son des vidéos</div>
     <div class="seg" id="sAudio"><button data-v="off">Coupé</button><button data-v="voice">Voix déformée</button><button data-v="on">Normal</button></div></div>
@@ -164,12 +167,11 @@ input[type=range]{width:46%;accent-color:#f5c542}
 <div id="viewer">
   <div class="top" style="display:flex;justify-content:space-between;padding:6px 8px"><button class="ib" id="vBack">‹</button><span id="vInfo" style="align-self:center;font-size:14px;color:#aaa"></span><span style="width:44px"></span></div>
   <div id="vMedia"></div>
-  <div class="gbar"><button class="btn" id="vDel" style="color:#ff453a">Supprimer</button><button class="btn pri" id="vExp">Enregistrer / partager</button></div>
+  <div class="gbar"><button class="btn" id="vDel" style="color:#ff453a">Supprimer</button><button class="btn" id="vChk">Vérifier</button><button class="btn pri" id="vExp">Enregistrer</button></div>
 </div>
-<div id="prog"><div id="pTxt">Préparation…</div><canvas id="pPrev"></canvas><div class="b"><i id="pBar"></i></div><button class="btn" id="pStop" style="flex:none;padding:0 24px">Annuler</button></div>
+<div id="prog"><button class="ib" id="pPanic" aria-label="Retour" style="position:absolute;top:calc(env(safe-area-inset-top) + 6px);left:8px">‹</button><div id="pTxt">Préparation…</div><canvas id="pPrev"></canvas><div class="b"><i id="pBar"></i></div><button class="btn" id="pStop" style="flex:none;padding:0 24px">Arrêter</button></div>
 <div id="toast"></div>
 
-<script src="mp4-muxer.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
